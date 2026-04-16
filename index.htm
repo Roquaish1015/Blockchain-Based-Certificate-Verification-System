@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CertChain - Blockchain Certificate Verification</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0f1c;
+      --surface: #131a2e;
+      --text-primary: #e8edf5;
+      --accent-primary: #00d4aa;
+      --accent-secondary: #6366f1;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+    }
+    
+    .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    
+    .gradient-text {
+      background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .glass-card {
+      background: rgba(19, 26, 46, 0.8);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    
+    .glow-border {
+      position: relative;
+    }
+    
+    .glow-border::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      border-radius: inherit;
+      z-index: -1;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    
+    .glow-border:hover::before {
+      opacity: 1;
+    }
+    
+    .upload-zone {
+      background: linear-gradient(135deg, rgba(0, 212, 170, 0.05) 0%, rgba(99, 102, 241, 0.05) 100%);
+      border: 2px dashed rgba(0, 212, 170, 0.3);
+      transition: all 0.3s ease;
+    }
+    
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: var(--accent-primary);
+      background: linear-gradient(135deg, rgba(0, 212, 170, 0.1) 0%, rgba(99, 102, 241, 0.1) 100%);
+    }
+    
+    .pulse-ring {
+      animation: pulse-ring 2s cubic-bezier(0.455, 0.03, 0.515, 0.955) infinite;
+    }
+    
+    @keyframes pulse-ring {
+      0% { transform: scale(0.8); opacity: 0.5; }
+      50% { transform: scale(1); opacity: 0.3; }
+      100% { transform: scale(0.8); opacity: 0.5; }
+    }
+    
+    .float {
+      animation: float 6s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-20px); }
+    }
+    
+    .slide-up {
+      animation: slideUp 0.6s ease-out forwards;
+    }
+    
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.5s ease-out forwards;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    .nav-link {
+      position: relative;
+    }
+    
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--accent-primary);
+      transition: width 0.3s ease;
+    }
+    
+    .nav-link:hover::after {
+      width: 100%;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-primary) 0%, #00b894 100%);
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 20px rgba(0, 212, 170, 0.3);
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0, 212, 170, 0.4);
+    }
+    
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid rgba(0, 212, 170, 0.5);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-secondary:hover {
+      background: rgba(0, 212, 170, 0.1);
+      border-color: var(--accent-primary);
+    }
+    
+    .blockchain-grid {
+      background-image: 
+        linear-gradient(rgba(0, 212, 170, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 212, 170, 0.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+    }
+    
+    .verified-badge {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
+    }
+    
+    .fake-badge {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      box-shadow: 0 4px 20px rgba(239, 68, 68, 0.4);
+    }
+    
+    .progress-bar {
+      background: linear-gradient(90deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+      animation: progressPulse 1.5s ease-in-out infinite;
+    }
+    
+    @keyframes progressPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+    
+    .feature-card {
+      transition: all 0.3s ease;
+    }
+    
+    .feature-card:hover {
+      transform: translateY(-5px);
+    }
+    
+    .orb-1 {
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(0, 212, 170, 0.15) 0%, transparent 70%);
+      border-radius: 50%;
+      filter: blur(60px);
+      top: -100px;
+      right: -100px;
+      animation: orbFloat 8s ease-in-out infinite;
+    }
+    
+    .orb-2 {
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
+      border-radius: 50%;
+      filter: blur(60px);
+      bottom: -50px;
+      left: -50px;
+      animation: orbFloat 10s ease-in-out infinite reverse;
+    }
+    
+    @keyframes orbFloat {
+      0%, 100% { transform: translate(0, 0); }
+      33% { transform: translate(30px, -30px); }
+      66% { transform: translate(-20px, 20px); }
+    }
+    
+    .scroll-indicator {
+      animation: bounce 2s ease-in-out infinite;
+    }
+    
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(10px); }
+    }
+    
+    .stat-number {
+      background: linear-gradient(135deg, var(--text-primary) 0%, rgba(232, 237, 245, 0.7) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    input[type="text"], input[type="file"] {
+      outline: none;
+    }
+    
+    input[type="text"]:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(0, 212, 170, 0.2);
+    }
+    
+    .hidden { display: none; }
+    
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: var(--surface);
+      border-radius: 4px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 212, 170, 0.5);
+    }
+  </style>
+</head>
+<body class="h-full overflow-auto">
+  <div id="app" class="min-h-full w-full relative blockchain-grid">
+    <!-- Ambient Orbs -->
+    <div class="orb-1"></div>
+    <div class="orb-2"></div>
+    
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass-card">
+      <div class="max-w-7xl mx-auto px-6 py-4">
+        <div class="flex items-center justify-between">
+          <!-- Logo -->
+          <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('home')">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-indigo-500 flex items-center justify-center">
+              <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                <path d="M2 17l10 5 10-5"/>
+                <path d="M2 12l10 5 10-5"/>
+              </svg>
+            </div>
+            <span id="nav-brand" class="font-display font-bold text-xl text-white">CertChain</span>
+          </div>
+          
+          <!-- Nav Links -->
+          <div class="hidden md:flex items-center gap-8">
+            <a href="#" onclick="navigateTo('home'); return false;" class="nav-link text-gray-300 hover:text-white transition-colors">Home</a>
+            <a href="#" onclick="navigateTo('verify'); return false;" class="nav-link text-gray-300 hover:text-white transition-colors">Verify</a>
+            <a href="#" onclick="scrollToFeatures(); return false;" class="nav-link text-gray-300 hover:text-white transition-colors">Features</a>
+            <a href="#" onclick="scrollToHowItWorks(); return false;" class="nav-link text-gray-300 hover:text-white transition-colors">How it Works</a>
+          </div>
+          
+          <!-- CTA Button -->
+          <button onclick="navigateTo('verify')" class="btn-primary px-6 py-2.5 rounded-full font-medium text-white">
+            <span id="nav-cta">Start Verifying</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+    
+    <!-- Home Page -->
+    <section id="home-page" class="min-h-full pt-24">
+      <!-- Hero Section -->
+      <div class="max-w-7xl mx-auto px-6 py-16 md:py-24">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+          <!-- Hero Text -->
+          <div class="slide-up">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card mb-6">
+              <div class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></div>
+              <span class="text-sm text-gray-300">Blockchain Powered Security</span>
+            </div>
+            
+            <h1 id="hero-title" class="font-display text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-6">
+              <span class="text-white">Verify Certificates</span><br>
+              <span class="gradient-text">Instantly & Securely</span>
+            </h1>
+            
+            <p id="hero-subtitle" class="text-lg md:text-xl text-gray-400 mb-8 leading-relaxed max-w-lg">
+              Harness the power of blockchain technology to authenticate certificates in seconds. Say goodbye to fraud and ensure document authenticity with confidence.
+            </p>
+            
+            <div class="flex flex-wrap gap-4">
+              <button onclick="navigateTo('verify')" class="btn-primary px-8 py-4 rounded-full font-semibold text-white flex items-center gap-3">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 12l2 2 4-4"/>
+                  <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
+                </svg>
+                <span id="hero-cta">Start Verifying Now</span>
+              </button>
+              
+              <button onclick="scrollToHowItWorks()" class="btn-secondary px-8 py-4 rounded-full font-semibold text-emerald-400 flex items-center gap-3">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polygon points="10,8 16,12 10,16" fill="currentColor"/>
+                </svg>
+                See How It Works
+              </button>
+            </div>
+          </div>
+          
+          <!-- Hero Visual -->
+          <div class="relative flex justify-center items-center">
+            <div class="absolute w-72 h-72 rounded-full bg-gradient-to-br from-emerald-500/20 to-indigo-500/20 blur-3xl pulse-ring"></div>
+            
+            <!-- 3D Certificate Card -->
+            <div class="relative float glass-card rounded-3xl p-8 w-full max-w-md">
+              <!-- Certificate Header -->
+              <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center">
+                    <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                      <polyline points="14 2 14 8 20 8"/>
+                      <path d="M9 15l2 2 4-4"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="font-display font-semibold text-white">Certificate</div>
+                    <div class="text-sm text-gray-400">#CERT-2024-7891</div>
+                  </div>
+                </div>
+                <div class="verified-badge px-3 py-1 rounded-full text-xs font-semibold text-white flex items-center gap-1">
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <path d="M20 6L9 17l-5-5"/>
+                  </svg>
+                  Verified
+                </div>
+              </div>
+              
+              <!-- Certificate Content -->
+              <div class="space-y-4 mb-6">
+                <div class="h-3 bg-gradient-to-r from-gray-700 to-gray-800 rounded-full w-3/4"></div>
+                <div class="h-3 bg-gradient-to-r from-gray-700 to-gray-800 rounded-full w-full"></div>
+                <div class="h-3 bg-gradient-to-r from-gray-700 to-gray-800 rounded-full w-5/6"></div>
+              </div>
+              
+              <!-- Blockchain Hash -->
+              <div class="bg-black/30 rounded-xl p-4">
+                <div class="text-xs text-gray-500 mb-2">Blockchain Hash</div>
+                <div class="font-mono text-xs text-emerald-400 break-all">
+                  0x7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069
+                </div>
+              </div>
+              
+              <!-- Decorative Elements -->
+              <div class="absolute -top-4 -right-4 w-8 h-8 rounded-lg bg-indigo-500/50 rotate-12"></div>
+              <div class="absolute -bottom-3 -left-3 w-6 h-6 rounded-full bg-emerald-500/50"></div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Stats Section -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-20">
+          <div class="text-center">
+            <div class="stat-number font-display text-4xl md:text-5xl font-bold">2M+</div>
+            <div class="text-gray-400 mt-2">Certificates Verified</div>
+          </div>
+          <div class="text-center">
+            <div class="stat-number font-display text-4xl md:text-5xl font-bold">99.9%</div>
+            <div class="text-gray-400 mt-2">Accuracy Rate</div>
+          </div>
+          <div class="text-center">
+            <div class="stat-number font-display text-4xl md:text-5xl font-bold">&lt;3s</div>
+            <div class="text-gray-400 mt-2">Verification Time</div>
+          </div>
+          <div class="text-center">
+            <div class="stat-number font-display text-4xl md:text-5xl font-bold">150+</div>
+            <div class="text-gray-400 mt-2">Partner Institutions</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Features Section -->
+      <div id="features-section" class="max-w-7xl mx-auto px-6 py-20">
+        <div class="text-center mb-16">
+          <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-4">Why Choose CertChain?</h2>
+          <p class="text-gray-400 text-lg max-w-2xl mx-auto">Industry-leading technology ensuring the highest standards of certificate verification</p>
+        </div>
+        
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <!-- Feature 1 -->
+          <div class="feature-card glass-card rounded-2xl p-8">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-emerald-600/20 flex items-center justify-center mb-6">
+              <svg class="w-7 h-7 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </div>
+            <h3 class="font-display text-xl font-semibold text-white mb-3">Tamper-Proof Security</h3>
+            <p class="text-gray-400 leading-relaxed">Blockchain technology ensures certificates cannot be altered or forged, providing immutable verification.</p>
+          </div>
+          
+          <!-- Feature 2 -->
+          <div class="feature-card glass-card rounded-2xl p-8">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500/20 to-indigo-600/20 flex items-center justify-center mb-6">
+              <svg class="w-7 h-7 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </div>
+            <h3 class="font-display text-xl font-semibold text-white mb-3">Instant Verification</h3>
+            <p class="text-gray-400 leading-relaxed">Get results in under 3 seconds. Our optimized blockchain queries deliver lightning-fast authentication.</p>
+          </div>
+          
+          <!-- Feature 3 -->
+          <div class="feature-card glass-card rounded-2xl p-8">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500/20 to-purple-600/20 flex items-center justify-center mb-6">
+              <svg class="w-7 h-7 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="M9 12l2 2 4-4"/>
+              </svg>
+            </div>
+            <h3 class="font-display text-xl font-semibold text-white mb-3">Fraud Detection</h3>
+            <p class="text-gray-400 leading-relaxed">Advanced AI algorithms detect sophisticated forgeries and tampering attempts automatically.</p>
+          </div>
+          
+          <!-- Feature 4 -->
+          <div class="feature-card glass-card rounded-2xl p-8">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-cyan-600/20 flex items-center justify-center mb-6">
+              <svg class="w-7 h-7 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 12a9 9 0 0 1-9 9m9-9a9 9 0 0 0-9-9m9 9H3m9 9a9 9 0 0 1-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 0 1 9-9"/>
+              </svg>
+            </div>
+            <h3 class="font-display text-xl font-semibold text-white mb-3">Global Network</h3>
+            <p class="text-gray-400 leading-relaxed">Connected to institutions worldwide, enabling cross-border certificate verification seamlessly.</p>
+          </div>
+          
+          <!-- Feature 5 -->
+          <div class="feature-card glass-card rounded-2xl p-8">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500/20 to-amber-600/20 flex items-center justify-center mb-6">
+              <svg class="w-7 h-7 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+                <polyline points="10 9 9 9 8 9"/>
+              </svg>
+            </div>
+            <h3 class="font-display text-xl font-semibold text-white mb-3">Detailed Reports</h3>
+            <p class="text-gray-400 leading-relaxed">Comprehensive verification reports with metadata, timestamps, and issuer information.</p>
+          </div>
+          
+          <!-- Feature 6 -->
+          <div class="feature-card glass-card rounded-2xl p-8">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500/20 to-rose-600/20 flex items-center justify-center mb-6">
+              <svg class="w-7 h-7 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
+                <path d="M12 16v-4"/>
+                <path d="M12 8h.01"/>
+              </svg>
+            </div>
+            <h3 class="font-display text-xl font-semibold text-white mb-3">24/7 Support</h3>
+            <p class="text-gray-400 leading-relaxed">Round-the-clock customer support to assist with any verification queries or issues.</p>
+          </div>
+        </div>
+      </div>
+      
+      <!-- How It Works Section -->
+      <div id="how-it-works-section" class="max-w-7xl mx-auto px-6 py-20">
+        <div class="text-center mb-16">
+          <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-4">How It Works</h2>
+          <p class="text-gray-400 text-lg max-w-2xl mx-auto">Simple 3-step process to verify any certificate</p>
+        </div>
+        
+        <div class="grid md:grid-cols-3 gap-8">
+          <!-- Step 1 -->
+          <div class="relative">
+            <div class="glass-card rounded-2xl p-8 text-center">
+              <div class="w-16 h-16 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center mx-auto mb-6 text-white font-display font-bold text-2xl">1</div>
+              <h3 class="font-display text-xl font-semibold text-white mb-3">Upload Certificate</h3>
+              <p class="text-gray-400">Upload your certificate as a PDF, image, or enter the certificate ID directly.</p>
+            </div>
+            <div class="hidden md:block absolute top-1/2 -right-4 transform -translate-y-1/2">
+              <svg class="w-8 h-8 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+            </div>
+          </div>
+          
+          <!-- Step 2 -->
+          <div class="relative">
+            <div class="glass-card rounded-2xl p-8 text-center">
+              <div class="w-16 h-16 rounded-full bg-gradient-to-br from-indigo-500 to-indigo-600 flex items-center justify-center mx-auto mb-6 text-white font-display font-bold text-2xl">2</div>
+              <h3 class="font-display text-xl font-semibold text-white mb-3">Blockchain Check</h3>
+              <p class="text-gray-400">Our system queries the blockchain network to verify the certificate's authenticity.</p>
+            </div>
+            <div class="hidden md:block absolute top-1/2 -right-4 transform -translate-y-1/2">
+              <svg class="w-8 h-8 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+            </div>
+          </div>
+          
+          <!-- Step 3 -->
+          <div class="relative">
+            <div class="glass-card rounded-2xl p-8 text-center">
+              <div class="w-16 h-16 rounded-full bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center mx-auto mb-6 text-white font-display font-bold text-2xl">3</div>
+              <h3 class="font-display text-xl font-semibold text-white mb-3">Get Results</h3>
+              <p class="text-gray-400">Receive instant verification results with detailed certificate information.</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- CTA -->
+        <div class="text-center mt-16">
+          <button onclick="navigateTo('verify')" class="btn-primary px-10 py-4 rounded-full font-semibold text-white text-lg">
+            Verify Your Certificate Now
+          </button>
+        </div>
+      </div>
+      
+      <!-- Footer -->
+      <footer class="glass-card mt-20">
+        <div class="max-w-7xl mx-auto px-6 py-12">
+          <div class="grid md:grid-cols-4 gap-8">
+            <div>
+              <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-indigo-500 flex items-center justify-center">
+                  <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                    <path d="M2 17l10 5 10-5"/>
+                    <path d="M2 12l10 5 10-5"/>
+                  </svg>
+                </div>
+                <span class="font-display font-bold text-xl text-white">CertChain</span>
+              </div>
+              <p class="text-gray-400 text-sm">Secure blockchain-based certificate verification for a fraud-free world.</p>
+            </div>
+            
+            <div>
+              <h4 class="font-display font-semibold text-white mb-4">Product</h4>
+              <ul class="space-y-2 text-gray-400 text-sm">
+                <li><a href="#" class="hover:text-emerald-400 transition-colors">Features</a></li>
+                <li><a href="#" class="hover:text-emerald-400 transition-colors">Pricing</a></li>
+                <li><a href="#" class="hover:text-emerald-400 transition-colors">API</a></li>
+                <li><a href="#" class="hover:text-emerald-400 transition-colors">Enterprise</a></li>
+              </ul>
+            </div>
+            
+            <div>
+              <h4 class="font-display font-semibold text-white mb-4">Company</h4>
+              <ul class="space-y-2 text-gray-400 text-sm">
+                <li><a href="#" class="hover:text-emerald-400 transition-colors">About</a></li>
+                <li><a href="#" class="hover:text-emerald-400 transition-colors">Blog</a></li>
+                <li><a href="#" class="hover:text-emerald-400 transition-colors">Careers</a></li>
+                <li><a href="#" class="hover:text-emerald-400 transition-colors">Contact</a></li>
+              </ul>
+            </div>
+            
+            <div>
+              <h4 class="font-display font-semibold text-white mb-4">Legal</h4>
+              <ul class="space-y-2 text-gray-400 text-sm">
+                <li><a href="#" class="hover:text-emerald-400 transition-colors">Privacy Policy</a></li>
+                <li><a href="#" class="hover:text-emerald-400 transition-colors">Terms of Service</a></li>
+                <li><a href="#" class="hover:text-emerald-400 transition-colors">Cookie Policy</a></li>
+              </ul>
+            </div>
+          </div>
+          
+          <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-500 text-sm">
+            © 2024 CertChain. All rights reserved. Powered by Blockchain Technology.
+          </div>
+        </div>
+      </footer>
+    </section>
+    
+    <!-- Verify Page -->
+    <section id="verify-page" class="min-h-full pt-24 hidden">
+      <div class="max-w-4xl mx-auto px-6 py-12">
+        <!-- Page Header -->
+        <div class="text-center mb-12 slide-up">
+          <h1 class="font-display text-3xl md:text-4xl font-bold text-white mb-4">Verify Certificate</h1>
+          <p class="text-gray-400 text-lg">Upload your certificate or enter the certificate ID to verify its authenticity</p>
+        </div>
+        
+        <!-- Verification Card -->
+        <div class="glass-card rounded-3xl p-8 md:p-10">
+          <!-- Tab Navigation -->
+          <div class="flex gap-4 mb-8">
+            <button id="tab-upload" onclick="switchTab('upload')" class="flex-1 py-3 px-6 rounded-xl font-medium transition-all bg-gradient-to-r from-emerald-500/20 to-indigo-500/20 text-white border border-emerald-500/30">
+              <span class="flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                Upload File
+              </span>
+            </button>
+            <button id="tab-id" onclick="switchTab('id')" class="flex-1 py-3 px-6 rounded-xl font-medium transition-all bg-transparent text-gray-400 border border-gray-700 hover:border-gray-600">
+              <span class="flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                  <line x1="16" y1="2" x2="16" y2="6"/>
+                  <line x1="8" y1="2" x2="8" y2="6"/>
+                  <line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+                Enter ID
+              </span>
+            </button>
+          </div>
+          
+          <!-- Upload Tab Content -->
+          <div id="content-upload">
+            <!-- Upload Zone -->
+            <div id="upload-zone" class="upload-zone rounded-2xl p-10 text-center cursor-pointer transition-all" onclick="document.getElementById('file-input').click()">
+              <input type="file" id="file-input" class="hidden" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFileSelect(event)">
+              
+              <div id="upload-icon" class="mx-auto mb-6">
+                <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-indigo-500/20 flex items-center justify-center mx-auto">
+                  <svg class="w-10 h-10 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M7 18a4.6 4.4 0 0 1 0-9 5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1"/>
+                    <path d="M12 13v9"/>
+                    <path d="M9 16l3-3 3 3"/>
+                  </svg>
+                </div>
+              </div>
+              
+              <h3 id="upload-title" class="font-display text-xl font-semibold text-white mb-2">Drop your certificate here</h3>
+              <p id="upload-subtitle" class="text-gray-400 mb-4">or click to browse files</p>
+              
+              <div class="flex items-center justify-center gap-4 text-sm text-gray-500">
+                <span class="flex items-center gap-1">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                  </svg>
+                  PDF
+                </span>
+                <span class="flex items-center gap-1">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <polyline points="21 15 16 10 5 21"/>
+                  </svg>
+                  JPG, PNG
+                </span>
+                <span class="text-gray-600">Max 10MB</span>
+              </div>
+            </div>
+            
+            <!-- Selected File Preview -->
+            <div id="file-preview" class="hidden mt-6 p-4 rounded-xl bg-black/30 border border-gray-700">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-lg bg-emerald-500/20 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                      <polyline points="14 2 14 8 20 8"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <div id="file-name" class="text-white font-medium text-sm"></div>
+                    <div id="file-size" class="text-gray-500 text-xs"></div>
+                  </div>
+                </div>
+                <button onclick="clearFile()" class="p-2 rounded-lg hover:bg-gray-700 transition-colors">
+                  <svg class="w-5 h-5 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- ID Tab Content -->
+          <div id="content-id" class="hidden">
+            <div class="space-y-4">
+              <div>
+                <label for="cert-id-input" class="block text-sm font-medium text-gray-300 mb-2">Certificate ID</label>
+                <input type="text" id="cert-id-input" placeholder="e.g., CERT-2024-7891-XYZ" class="w-full px-5 py-4 rounded-xl bg-black/30 border border-gray-700 text-white placeholder-gray-500 transition-all">
+              </div>
+              <div>
+                <label for="issuer-input" class="block text-sm font-medium text-gray-300 mb-2">Issuing Institution (Optional)</label>
+                <input type="text" id="issuer-input" placeholder="e.g., Harvard University" class="w-full px-5 py-4 rounded-xl bg-black/30 border border-gray-700 text-white placeholder-gray-500 transition-all">
+              </div>
+            </div>
+          </div>
+          
+          <!-- Verify Button -->
+          <button id="verify-btn" onclick="verifyCertificate()" class="btn-primary w-full mt-8 py-4 rounded-xl font-semibold text-white flex items-center justify-center gap-3">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 12l2 2 4-4"/>
+              <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
+            </svg>
+            Verify Certificate
+          </button>
+        </div>
+        
+        <!-- Results Section -->
+        <div id="results-section" class="hidden mt-8">
+          <!-- Loading State -->
+          <div id="loading-state" class="glass-card rounded-3xl p-10 text-center hidden">
+            <div class="w-20 h-20 mx-auto mb-6 relative">
+              <div class="absolute inset-0 rounded-full border-4 border-gray-700"></div>
+              <div class="absolute inset-0 rounded-full border-4 border-emerald-500 border-t-transparent animate-spin"></div>
+            </div>
+            <h3 class="font-display text-xl font-semibold text-white mb-2">Verifying Certificate</h3>
+            <p class="text-gray-400 mb-6">Querying blockchain network...</p>
+            <div class="h-2 bg-gray-800 rounded-full overflow-hidden max-w-xs mx-auto">
+              <div class="progress-bar h-full w-3/4 rounded-full"></div>
+            </div>
+          </div>
+          
+          <!-- Verified Result -->
+          <div id="verified-result" class="glass-card rounded-3xl p-8 md:p-10 hidden">
+            <div class="text-center mb-8">
+              <div class="w-24 h-24 rounded-full verified-badge flex items-center justify-center mx-auto mb-6">
+                <svg class="w-12 h-12 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M20 6L9 17l-5-5"/>
+                </svg>
+              </div>
+              <h2 class="font-display text-2xl md:text-3xl font-bold text-white mb-2">Certificate Verified!</h2>
+              <p class="text-emerald-400">This certificate is authentic and recorded on the blockchain</p>
+            </div>
+            
+            <!-- Certificate Details -->
+            <div class="bg-black/30 rounded-2xl p-6 space-y-4">
+              <div class="grid md:grid-cols-2 gap-4">
+                <div>
+                  <div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Certificate ID</div>
+                  <div id="result-cert-id" class="text-white font-mono">CERT-2024-7891-XYZ</div>
+                </div>
+                <div>
+                  <div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Issue Date</div>
+                  <div id="result-date" class="text-white">January 15, 2024</div>
+                </div>
+                <div>
+                  <div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Recipient</div>
+                  <div id="result-recipient" class="text-white">John Doe</div>
+                </div>
+                <div>
+                  <div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Issuing Institution</div>
+                  <div id="result-issuer" class="text-white">Stanford University</div>
+                </div>
+              </div>
+              
+              <div class="pt-4 border-t border-gray-700">
+                <div class="text-xs text-gray-500 uppercase tracking-wider mb-2">Blockchain Transaction Hash</div>
+                <div class="font-mono text-xs text-emerald-400 break-all bg-black/30 p-3 rounded-lg">
+                  0x7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069
+                </div>
+              </div>
+            </div>
+            
+            <div class="flex gap-4 mt-8">
+              <button onclick="downloadReport()" class="flex-1 btn-secondary py-3 rounded-xl font-medium text-emerald-400 flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                Download Report
+              </button>
+              <button onclick="verifyAnother()" class="flex-1 btn-primary py-3 rounded-xl font-medium text-white flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="23 4 23 10 17 10"/>
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                </svg>
+                Verify Another
+              </button>
+            </div>
+          </div>
+          
+          <!-- Fake Result -->
+          <div id="fake-result" class="glass-card rounded-3xl p-8 md:p-10 hidden">
+            <div class="text-center mb-8">
+              <div class="w-24 h-24 rounded-full fake-badge flex items-center justify-center mx-auto mb-6">
+                <svg class="w-12 h-12 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="18" y1="6" x2="6" y2="18"/>
+                  <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </div>
+              <h2 class="font-display text-2xl md:text-3xl font-bold text-white mb-2">Certificate Not Verified</h2>
+              <p class="text-red-400">This certificate could not be verified on the blockchain</p>
+            </div>
+            
+            <!-- Warning Details -->
+            <div class="bg-red-500/10 border border-red-500/30 rounded-2xl p-6">
+              <h4 class="font-display font-semibold text-red-400 mb-3 flex items-center gap-2">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                  <line x1="12" y1="9" x2="12" y2="13"/>
+                  <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+                Possible Reasons
+              </h4>
+              <ul class="space-y-2 text-gray-400 text-sm">
+                <li class="flex items-start gap-2">
+                  <span class="text-red-400 mt-1">•</span>
+                  The certificate may be forged or tampered with
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-red-400 mt-1">•</span>
+                  The issuing institution is not registered on our blockchain network
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-red-400 mt-1">•</span>
+                  The certificate ID entered may be incorrect
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-red-400 mt-1">•</span>
+                  The certificate may have been revoked by the issuer
+                </li>
+              </ul>
+            </div>
+            
+            <div class="flex gap-4 mt-8">
+              <button onclick="reportFraud()" class="flex-1 btn-secondary py-3 rounded-xl font-medium text-red-400 border-red-500/30 hover:bg-red-500/10 flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+                  <line x1="4" y1="22" x2="4" y2="15"/>
+                </svg>
+                Report Fraud
+              </button>
+              <button onclick="verifyAnother()" class="flex-1 btn-primary py-3 rounded-xl font-medium text-white flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="23 4 23 10 17 10"/>
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                </svg>
+                Try Again
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 right-6 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+    <div class="glass-card rounded-xl px-6 py-4 flex items-center gap-3">
+      <div id="toast-icon" class="w-8 h-8 rounded-full flex items-center justify-center"></div>
+      <span id="toast-message" class="text-white font-medium"></span>
+    </div>
+  </div>
+
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      brand_name: 'CertChain',
+      hero_title: 'Verify Certificates Instantly & Securely',
+      hero_subtitle: 'Harness the power of blockchain technology to authenticate certificates in seconds. Say goodbye to fraud and ensure document authenticity with confidence.',
+      cta_button_text: 'Start Verifying Now'
+    };
+
+    let currentTab = 'upload';
+    let selectedFile = null;
+
+    // Initialize Element SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => {
+          // Update brand name
+          const brandElements = [document.getElementById('nav-brand')];
+          brandElements.forEach(el => {
+            if (el) el.textContent = config.brand_name || defaultConfig.brand_name;
+          });
+
+          // Update hero title
+          const heroTitle = document.getElementById('hero-title');
+          if (heroTitle) {
+            const title = config.hero_title || defaultConfig.hero_title;
+            const parts = title.split(' ');
+            const midpoint = Math.ceil(parts.length / 2);
+            heroTitle.innerHTML = `<span class="text-white">${parts.slice(0, midpoint).join(' ')}</span><br><span class="gradient-text">${parts.slice(midpoint).join(' ')}</span>`;
+          }
+
+          // Update hero subtitle
+          const heroSubtitle = document.getElementById('hero-subtitle');
+          if (heroSubtitle) {
+            heroSubtitle.textContent = config.hero_subtitle || defaultConfig.hero_subtitle;
+          }
+
+          // Update CTA buttons
+          const heroCta = document.getElementById('hero-cta');
+          const navCta = document.getElementById('nav-cta');
+          if (heroCta) heroCta.textContent = config.cta_button_text || defaultConfig.cta_button_text;
+          if (navCta) navCta.textContent = config.cta_button_text || defaultConfig.cta_button_text;
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['brand_name', config.brand_name || defaultConfig.brand_name],
+          ['hero_title', config.hero_title || defaultConfig.hero_title],
+          ['hero_subtitle', config.hero_subtitle || defaultConfig.hero_subtitle],
+          ['cta_button_text', config.cta_button_text || defaultConfig.cta_button_text]
+        ])
+      });
+    }
+
+    // Navigation
+    function navigateTo(page) {
+      const homePage = document.getElementById('home-page');
+      const verifyPage = document.getElementById('verify-page');
+      
+      if (page === 'home') {
+        homePage.classList.remove('hidden');
+        verifyPage.classList.add('hidden');
+      } else if (page === 'verify') {
+        homePage.classList.add('hidden');
+        verifyPage.classList.remove('hidden');
+        resetVerification();
+      }
+      
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function scrollToFeatures() {
+      const featuresSection = document.getElementById('features-section');
+      if (featuresSection) {
+        featuresSection.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    function scrollToHowItWorks() {
+      const howItWorksSection = document.getElementById('how-it-works-section');
+      if (howItWorksSection) {
+        howItWorksSection.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    // Tab switching
+    function switchTab(tab) {
+      currentTab = tab;
+      const uploadTab = document.getElementById('tab-upload');
+      const idTab = document.getElementById('tab-id');
+      const uploadContent = document.getElementById('content-upload');
+      const idContent = document.getElementById('content-id');
+      
+      if (tab === 'upload') {
+        uploadTab.className = 'flex-1 py-3 px-6 rounded-xl font-medium transition-all bg-gradient-to-r from-emerald-500/20 to-indigo-500/20 text-white border border-emerald-500/30';
+        idTab.className = 'flex-1 py-3 px-6 rounded-xl font-medium transition-all bg-transparent text-gray-400 border border-gray-700 hover:border-gray-600';
+        uploadContent.classList.remove('hidden');
+        idContent.classList.add('hidden');
+      } else {
+        idTab.className = 'flex-1 py-3 px-6 rounded-xl font-medium transition-all bg-gradient-to-r from-emerald-500/20 to-indigo-500/20 text-white border border-emerald-500/30';
+        uploadTab.className = 'flex-1 py-3 px-6 rounded-xl font-medium transition-all bg-transparent text-gray-400 border border-gray-700 hover:border-gray-600';
+        idContent.classList.remove('hidden');
+        uploadContent.classList.add('hidden');
+      }
+    }
+
+    // File handling
+    function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (file) {
+        if (file.size > 10 * 1024 * 1024) {
+          showToast('File size exceeds 10MB limit', 'error');
+          return;
+        }
+        selectedFile = file;
+        showFilePreview(file);
+      }
+    }
+
+    function showFilePreview(file) {
+      const preview = document.getElementById('file-preview');
+      const fileName = document.getElementById('file-name');
+      const fileSize = document.getElementById('file-size');
+      
+      fileName.textContent = file.name;
+      fileSize.textContent = formatFileSize(file.size);
+      preview.classList.remove('hidden');
+    }
+
+    function formatFileSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+
+    function clearFile() {
+      selectedFile = null;
+      document.getElementById('file-input').value = '';
+      document.getElementById('file-preview').classList.add('hidden');
+    }
+
+    // Drag and drop
+    const uploadZone = document.getElementById('upload-zone');
+    
+    uploadZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadZone.classList.add('drag-over');
+    });
+
+    uploadZone.addEventListener('dragleave', () => {
+      uploadZone.classList.remove('drag-over');
+    });
+
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('drag-over');
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        const file = files[0];
+        if (file.type === 'application/pdf' || file.type.startsWith('image/')) {
+          selectedFile = file;
+          showFilePreview(file);
+        } else {
+          showToast('Please upload a PDF or image file', 'error');
+        }
+      }
+    });
+
+    // Verification
+    function verifyCertificate() {
+      const certIdInput = document.getElementById('cert-id-input');
+      
+      if (currentTab === 'upload' && !selectedFile) {
+        showToast('Please upload a certificate file', 'error');
+        return;
+      }
+      
+      if (currentTab === 'id' && !certIdInput.value.trim()) {
+        showToast('Please enter a certificate ID', 'error');
+        return;
+      }
+      
+      // Show loading state
+      const resultsSection = document.getElementById('results-section');
+      const loadingState = document.getElementById('loading-state');
+      const verifiedResult = document.getElementById('verified-result');
+      const fakeResult = document.getElementById('fake-result');
+      
+      resultsSection.classList.remove('hidden');
+      loadingState.classList.remove('hidden');
+      verifiedResult.classList.add('hidden');
+      fakeResult.classList.add('hidden');
+      
+      // Simulate blockchain verification
+      setTimeout(() => {
+        loadingState.classList.add('hidden');
+        
+        // Random result for demo (70% verified, 30% fake)
+        const isVerified = Math.random() > 0.3;
+        
+        if (isVerified) {
+          // Generate random certificate data
+          const certId = currentTab === 'id' ? certIdInput.value : 'CERT-2024-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+          document.getElementById('result-cert-id').textContent = certId;
+          document.getElementById('result-date').textContent = new Date(Date.now() - Math.random() * 365 * 24 * 60 * 60 * 1000).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+          
+          const names = ['John Doe', 'Jane Smith', 'Alex Johnson', 'Maria Garcia', 'David Lee'];
+          document.getElementById('result-recipient').textContent = names[Math.floor(Math.random() * names.length)];
+          
+          const institutions = ['Stanford University', 'MIT', 'Harvard University', 'Cambridge University', 'Oxford University'];
+          document.getElementById('result-issuer').textContent = institutions[Math.floor(Math.random() * institutions.length)];
+          
+          verifiedResult.classList.remove('hidden');
+          showToast('Certificate verified successfully!', 'success');
+        } else {
+          fakeResult.classList.remove('hidden');
+          showToast('Verification failed', 'error');
+        }
+        
+        resultsSection.scrollIntoView({ behavior: 'smooth' });
+      }, 2500);
+    }
+
+    function verifyAnother() {
+      resetVerification();
+      document.querySelector('.glass-card').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetVerification() {
+      const resultsSection = document.getElementById('results-section');
+      const loadingState = document.getElementById('loading-state');
+      const verifiedResult = document.getElementById('verified-result');
+      const fakeResult = document.getElementById('fake-result');
+      
+      resultsSection.classList.add('hidden');
+      loadingState.classList.add('hidden');
+      verifiedResult.classList.add('hidden');
+      fakeResult.classList.add('hidden');
+      
+      clearFile();
+      document.getElementById('cert-id-input').value = '';
+      document.getElementById('issuer-input').value = '';
+    }
+
+    function downloadReport() {
+      showToast('Report downloaded successfully!', 'success');
+    }
+
+    function reportFraud() {
+      showToast('Fraud report submitted. Our team will investigate.', 'success');
+    }
+
+    // Toast notification
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast');
+      const toastIcon = document.getElementById('toast-icon');
+      const toastMessage = document.getElementById('toast-message');
+      
+      toastMessage.textContent = message;
+      
+      if (type === 'success') {
+        toastIcon.className = 'w-8 h-8 rounded-full flex items-center justify-center bg-emerald-500';
+        toastIcon.innerHTML = '<svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>';
+      } else if (type === 'error') {
+        toastIcon.className = 'w-8 h-8 rounded-full flex items-center justify-center bg-red-500';
+        toastIcon.innerHTML = '<svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+      } else {
+        toastIcon.className = 'w-8 h-8 rounded-full flex items-center justify-center bg-indigo-500';
+        toastIcon.innerHTML = '<svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>';
+      }
+      
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
